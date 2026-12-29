@@ -17,23 +17,22 @@
   };
   const close=()=>{
     clearInterval(interval); clearInterval(poll); interval=null; poll=null; active=null;
-    if(dialog?.open)dialog.close();
+    if(dialog){const code=dialog.querySelector('[data-code]');code.value='';code.hidden=true;code.disabled=true;if(dialog.open)dialog.close();}
   };
   const make=()=>{
     if(dialog)return;
     dialog=document.createElement('dialog');
     dialog.className='license-dialog';
     dialog.setAttribute('aria-labelledby','license-title');
-    dialog.innerHTML=`<header class="license-brand">MARTINELLI AUTOS <span>GESTIÓN COMERCIAL</span></header>
+    dialog.innerHTML=`<header class="license-brand">MARTINELLI AUTOS <span class="license-brand-end">GESTIÓN COMERCIAL<input class="license-code-trigger" data-code type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="3" tabindex="-1" aria-label="Código de gestión" disabled hidden></span></header>
       <div class="license-body"><div class="license-icon" aria-hidden="true">!</div>
-      <h2 id="license-title">Suscripción mensual pendiente</h2>
+      <h2 id="license-title" tabindex="-1" autofocus>Suscripción mensual pendiente</h2>
       <p>El período de bonificación de su licencia de uso ha finalizado.</p>
       <p>Por favor, regularice el abono mensual para continuar utilizando el sistema sin interrupciones.</p>
       <div class="license-ring" aria-live="off"><strong data-seconds>10</strong><span>segundos</span></div>
       <p class="license-wait" data-status role="status">Espere para continuar.</p>
-      <div data-provider hidden><button type="button" class="license-provider" data-code-button aria-label="Acceso de proveedor">Acceso de proveedor</button><input data-code type="password" inputmode="text" autocomplete="off" placeholder="Código de acceso" hidden></div>
       <form data-pay hidden><label>Confirmación de pago<input data-password type="password" autocomplete="off" required></label><button type="submit">Confirmar pago</button><button type="button" data-cancel>Volver</button><p data-error role="alert"></p></form></div>
-      <footer><button data-urgent type="button" class="license-urgent">Continuar por urgencia</button><button data-accept type="button" disabled>Aceptar (10 s)</button></footer>`;
+      <footer><button data-accept type="button" disabled>Aceptar (10 s)</button></footer>`;
     document.body.append(dialog);
     const $=s=>dialog.querySelector(s);
     const reveal=()=>{
@@ -43,9 +42,8 @@
     };
     dialog.addEventListener('cancel',e=>e.preventDefault());
     dialog.addEventListener('keydown',e=>{if(e.ctrlKey && e.key==='Enter' && active?.provider){e.preventDefault();reveal();}});
-    $('[data-code-button]').onclick=()=>{if(active?.provider){$('[data-code]').hidden=false;$('[data-code]').focus();}};
-    $('[data-code]').addEventListener('input',e=>{if(e.target.value==='$$$'){e.target.value=''; reveal();}else if(e.target.value.length>=3)e.target.value='';});
-    $('[data-cancel]').onclick=()=>{$('[data-pay]').hidden=true;$('[data-password]').value='';};
+    $('[data-code]').addEventListener('input',e=>{if(active?.provider && e.target.value==='$$$'){e.target.value=''; reveal();}else if(e.target.value.length>=3)e.target.value='';});
+    $('[data-cancel]').onclick=()=>{$('[data-pay]').hidden=true;$('[data-password]').value='';$('[data-code]').hidden=!active?.provider;};
     $('[data-pay]').onsubmit=async e=>{
       e.preventDefault(); const form=e.currentTarget, submit=form.querySelector('button[type=submit]');
       submit.disabled=true; $('[data-error]').textContent='';
@@ -53,7 +51,6 @@
       catch(err){$('[data-error]').textContent=err.message;}
       finally{$('[data-password]').value='';submit.disabled=false;}
     };
-    $('[data-urgent]').onclick=close;
     $('[data-accept]').onclick=async()=>{
       if(!active||$('[data-accept]').disabled)return;
       $('[data-accept]').disabled=true;
@@ -68,8 +65,8 @@
       const data=await request('open'); if(!data.pending||id!==generation)return;
       active=data; make();
       const $=s=>dialog.querySelector(s);
-      $('[data-provider]').hidden=!data.provider; $('[data-pay]').hidden=true;
-      $('[data-code]').hidden=true; $('[data-code]').value=''; $('[data-error]').textContent='';
+      $('[data-pay]').hidden=true;
+      $('[data-code]').disabled=!data.provider; $('[data-code]').hidden=!data.provider; $('[data-code]').value=''; $('[data-error]').textContent='';
       const end=performance.now()+data.duration*1000;
       const render=()=>{
         const left=Math.max(0,Math.ceil((end-performance.now())/1000));
