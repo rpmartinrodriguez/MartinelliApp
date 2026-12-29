@@ -304,6 +304,7 @@ window.updateNotifications = () => {
 
 // --- NAVEGACIÓN ---
 window.switchTab = (tabId) => {
+    const previousTab = document.querySelector('.view-section:not(.hidden)')?.id;
     // Ocultar todas las vistas
     document.querySelectorAll('.view-section').forEach(el => {
         el.classList.add('hidden');
@@ -354,6 +355,7 @@ window.switchTab = (tabId) => {
         }
     }
     
+    if (view && previousTab !== view.id) window.licenciaAvisar?.();
     // Al cambiar de tab, refrescamos por las dudas la campanita
     if(window.updateNotifications) {
         window.updateNotifications();
@@ -373,3 +375,4 @@ window.closeModal = (id) => {
         m.classList.add('hidden');
     }
 };
+
