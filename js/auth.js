@@ -49,6 +49,7 @@ window.updateProfileUI = () => {
   }
 };
 window.showLogin = () => {
+  window.licenciaCerrar?.();
   document.getElementById('app-loader')?.classList.add('hidden');
   document.getElementById('app-wrapper')?.classList.add('hidden');
   document.getElementById('auth-view')?.classList.remove('hidden');
@@ -60,6 +61,7 @@ window.launchApp = () => {
   window.updateProfileUI();
   window.renderAllViews?.();
   window.switchTab?.('flota');
+  window.licenciaAvisar?.();
 };
 window.handleLogout = async () => {
   if (!confirm('¿Estás seguro de cerrar sesión?')) return;
@@ -82,3 +84,4 @@ window.handleLogout = async () => {
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('login-form')?.addEventListener('submit', window.handleLogin);
 });
+

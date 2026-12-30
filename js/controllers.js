@@ -99,7 +99,8 @@ window.editAuto = (id) => {
 
 window.deleteAuto = async (id) => { 
     if (confirm('¿Estás seguro de eliminar este vehículo de manera permanente? Esta acción no se puede deshacer.')) { 
-        await window.fbDelete("autos", id); 
+        await window.fbDelete("autos", id);
+        window.licenciaAvisar?.(); 
         window.closeModal('modal-detalle-auto'); 
     } 
 };
@@ -155,6 +156,7 @@ window.handleAutoSubmit = async (e) => {
         e.target.reset(); 
         window.initSelects();
         
+        window.licenciaAvisar?.();
     } catch(error) {
         console.error("Error al guardar auto:", error);
         alert("Hubo un error al guardar. Por favor, revisa tu conexión a internet e inténtalo de nuevo.");
@@ -205,6 +207,7 @@ window.toggleEstadoAuto = async (autoId) => {
             if (window.renderAutosView) {
                 window.renderAutosView();
             }
+            window.licenciaAvisar?.();
         } catch(err) {
             console.error("Error al cambiar estado:", err);
         }
@@ -275,6 +278,7 @@ window.handleGastoTallerSubmit = async (e, autoId) => {
             window.renderDetalleAuto();
         }
         
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error al guardar gasto de taller:", err);
     } finally {
@@ -291,7 +295,8 @@ window.toggleDoc = async (id, key) => {
     const docs = auto.documentacion; 
     docs[key] = !docs[key]; 
     
-    await window.fbUpdate("autos", id, { documentacion: docs }); 
+    await window.fbUpdate("autos", id, { documentacion: docs });
+        window.licenciaAvisar?.(); 
     
     if (window.renderDetalleAuto) {
         window.renderDetalleAuto(); 
@@ -331,6 +336,7 @@ window.confirmarIngresoAuto = async (event) => {
             
             document.getElementById('ingreso-aviso-gastos').classList.remove('hidden'); 
             document.getElementById('btn-ingreso-gastos').classList.remove('hidden'); 
+            window.licenciaAvisar?.();
         } catch(err) {
             console.error("Error al confirmar ingreso:", err);
         } finally {
@@ -398,6 +404,7 @@ window.confirmarSeñado = async (e) => {
         if (window.renderAutosView) {
             window.renderAutosView();
         }
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error al señar vehículo:", err);
     } finally {
@@ -424,6 +431,7 @@ window.quitarSeña = async (autoId) => {
             if (window.renderAutosView) {
                 window.renderAutosView();
             }
+            window.licenciaAvisar?.();
         } catch(err) {
             console.error("Error al quitar seña:", err);
         }
@@ -655,6 +663,7 @@ window.handleDAVentaSubmit = async (e, autoId) => {
         window.closeModal('modal-detalle-auto');
         window.switchTab('formularios');
         
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error en venta:", err);
     } finally {
@@ -714,6 +723,7 @@ window.guardarYImprimirFormulario = async (autoIdAsociado) => {
             window.imprimirBoletoHtml(formId || dataToSave);
         }
 
+        window.licenciaAvisar?.();
     } catch (err) {
         console.error("Error guardando el formulario", err);
         alert("Ocurrió un error al guardar. Verifica la consola.");
@@ -783,6 +793,7 @@ window.handleGlobalLeadSubmit = async (e) => {
             window.updateNotifications();
         }
         
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error guardando cliente:", err);
         alert("No se pudo guardar el cliente: " + (err.message || "revisá la conexión."));
@@ -843,6 +854,7 @@ window.handleDA_CRMSubmit = async (e, autoId) => {
             window.updateNotifications();
         }
         
+        window.licenciaAvisar?.();
     } catch (err) {
         console.error("Error guardando cliente del vehículo:", err);
         alert("No se pudo guardar el cliente: " + (err.message || "revisá la conexión."));
@@ -893,6 +905,7 @@ window.handleEditLeadSubmit = async (e, id) => {
         
         alert("Datos base actualizados correctamente.");
         
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error editando lead:", err);
     } finally {
@@ -923,6 +936,7 @@ window.deleteLead = async (id) => {
                 window.updateNotifications();
             }
             
+            window.licenciaAvisar?.();
         } catch (err) {
             console.error("Error eliminando lead:", err);
         }
@@ -973,6 +987,7 @@ window.handleAddLeadHistory = async (e, leadId) => {
             window.updateNotifications();
         }
         
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error agregando historial al lead:", err);
     } finally {
@@ -1011,6 +1026,7 @@ window.markHistoryCompleted = async (leadId, histId) => {
             window.updateNotifications();
         }
         
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error marcando historial como completado:", err);
     }
@@ -1047,6 +1063,7 @@ window.handleSaveSucursal = async (e) => {
         
         window.resetSucForm(); 
         
+        window.licenciaAvisar?.();
     } catch (err) {
         console.error("Error guardando sucursal:", err);
     } finally {
@@ -1068,7 +1085,8 @@ window.editSucursal = (id) => {
 
 window.deleteSucursal = async (id) => { 
     if (confirm('¿Eliminar esta sucursal permanentemente?')) {
-        await window.fbDelete("sucursales", id); 
+        await window.fbDelete("sucursales", id);
+        window.licenciaAvisar?.(); 
     }
 };
 
@@ -1108,6 +1126,7 @@ window.handleSaveUser = async e => {
         }
         window.resetUserForm();
         window.renderAdminView?.();
+        window.licenciaAvisar?.();
     } catch (err) {
         console.error('Error al guardar usuario:', err);
         alert('No se pudo guardar el usuario: ' + (err?.message || 'Error de Firebase'));
@@ -1140,6 +1159,7 @@ window.deleteUser = async id => {
         await window.fbUpdate('usuarios', id, { activo: false });
         window.renderAdminView?.();
         alert('Acceso deshabilitado. El historial se conserva.');
+        window.licenciaAvisar?.();
     } catch (err) { alert('No se pudo deshabilitar: ' + err.message); }
 };
 window.resetUserForm = () => {
@@ -1171,7 +1191,8 @@ window.agregarCategoria = async () => {
 
 window.handleComprobanteChange = () => window.actualizarFacturaCaja();
 window.marcarCobrado = async (id) => { 
-    await window.fbUpdate("transacciones", id, { estadoCobro: 'disponible' }); 
+    await window.fbUpdate("transacciones", id, { estadoCobro: 'disponible' });
+        window.licenciaAvisar?.(); 
     window.closeModal('modal-pendientes'); 
 };
 
@@ -1267,6 +1288,7 @@ window.deleteTransaccion = async (id) => {
             fechaBorrado: new Date().toISOString()
         });
         
+        window.licenciaAvisar?.();
     } catch (err) {
         console.error("Error eliminando transacción de caja:", err);
         alert("Hubo un error al eliminar el movimiento.");
@@ -1461,6 +1483,7 @@ window.handleCajaSubmit = async (e) => {
         window.state.editingTransaccionId = null;
         window.state.cajaTargetUserId = null;
 
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error guardando transaccion de caja:", err);
         alert("No se pudo guardar el movimiento de caja. " + (err?.message || 'Revisá la conexión y los permisos de Firebase.'));
@@ -1529,6 +1552,7 @@ window.cobrarCuotaVenta = async (ventaId, tipo) => {
             window.closeModal('modal-pendientes');
             alert(`Cuota #${numeroDeCuota} cobrada con éxito e ingresada a la caja.`);
             
+            window.licenciaAvisar?.();
         } catch(e) {
             console.error("Error cobrando cuota:", e);
         } finally {
@@ -1600,6 +1624,7 @@ window.handleComisionSubmit = async (e) => {
             window.renderPersonalView();
         }
         
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error asignando comision:", err);
     } finally {
@@ -1694,6 +1719,7 @@ window.liquidarPersonal = async (userId) => {
             window.renderPersonalView();
         }
         
+        window.licenciaAvisar?.();
     } catch(err) {
         console.error("Error procesando pago de empleado:", err);
         alert("Hubo un error al procesar el pago.");
@@ -1701,3 +1727,4 @@ window.liquidarPersonal = async (userId) => {
         window.state.isCerrandoPagos = false; 
     }
 };
+
